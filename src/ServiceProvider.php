@@ -169,11 +169,16 @@ class ServiceProvider extends \Illuminate\Support\ServiceProvider
         }
 
         // Exclude debugbar cookies from encryption
-        EncryptCookies::except($debugbar->getStackDataSessionNamespace());
+        if ($debugbar->checkVersion('11.0')) {
+            EncryptCookies::except($debugbar->getStackDataSessionNamespace());
+        }
+
         // The strict-mode toggle cookie is written by the widget JavaScript,
         // so it cannot be encrypted either. Its values are validated in
         // ModelStrictMode::overridesFromCookie() before use.
-        EncryptCookies::except(ModelStrictMode::COOKIE);
+        if ($debugbar->checkVersion('11.0')) {
+            EncryptCookies::except(ModelStrictMode::COOKIE);
+        }
 
         // Attach listeners when debugbar should be enabled
         if ($debugbar->isEnabled() && !$debugbar->requestIsExcluded($this->app['request'])) {
